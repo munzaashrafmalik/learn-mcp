@@ -1,0 +1,16 @@
+{
+	// Worker name - deployed as learn-mcp-step-02.workers.dev
+	"name": "learn-mcp-step-02",
+	// Entry point - where your MCP server code lives
+	"main": "src/index.ts",
+	// Compatibility date - set to 2026-11-24 (newest date wrangler 4.164.0 supports)
+	// Node.js compat is default for any date from 2026-08-04 onward
+	"compatibility_date": "2026-11-24",
+	// KV namespace binding for notes storage
+	"kv_namespaces": [
+		{
+			"binding": "NOTES",
+			"id": "b13bf70e8a444ad5904a3a5e8abe4af5"
+		}
+	]
+}
