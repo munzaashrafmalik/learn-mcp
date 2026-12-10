@@ -1,0 +1,28 @@
+{
+  // Worker name - deployed as learn-mcp-step-04.workers.dev
+  "name": "learn-mcp-step-04",
+
+  // Entry point - where your MCP server code lives
+  "main": "src/index.ts",
+
+  // Compatibility date - Node.js compat is default from 2026-08-04 onward
+  "compatibility_date": "2026-11-24",
+
+  // KV namespace binding for per-user notes storage
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "b13bf70e8a444ad5904a3a5e8abe4af5"
+    }
+  ],
+
+  // Cloudflare D1 database binding for Better Auth (users, sessions, orgs, OAuth)
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "1ffb64cb-2dd9-4e1a-95b8-5b0b08d47602",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
