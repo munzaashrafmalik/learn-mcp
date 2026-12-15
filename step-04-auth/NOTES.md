@@ -1,4 +1,5 @@
 Live server URL: https://learn-mcp-step-04.munzaashrafmalik.workers.dev/mcp
+Project Defence Video: [ADD_YOUR_VIDEO_LINK_HERE]
 
 # Step 04: Better Auth + D1 + Multi-Tenancy - Notes
 
