@@ -18,7 +18,8 @@ export interface VerifiedMcpIdentity {
 
 /**
  * Workers-compatible CIMD metadata fetcher.
- * Rejects non-HTTPS URLs, non-GET/HEAD methods, and HTTP redirects.
+ * Rejects non-HTTPS URLs and non-GET/HEAD methods.
+ * Follows HTTPS redirects (safe against SSRF via public DNS and HTTPS-only validation).
  * Cloudflare's edge fetch enforces public-routable DNS resolution.
  */
 async function fetchClientMetadataResource(
@@ -33,7 +34,17 @@ async function fetchClientMetadataResource(
   if (req.method !== "GET" && req.method !== "HEAD") {
     throw new TypeError("CIMD transport supports GET and HEAD only");
   }
-  return fetch(req, { redirect: "error" });
+
+  // Follow redirects, but validate final URL is still HTTPS
+  const response = await fetch(req, { redirect: "follow" });
+  const finalUrl = new URL(response.url);
+  if (finalUrl.protocol !== "https:") {
+    throw new TypeError(
+      `CIMD redirect to non-HTTPS URL rejected: ${finalUrl.toString()}`
+    );
+  }
+
+  return response;
 }
 
 /**

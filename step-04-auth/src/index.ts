@@ -123,6 +123,20 @@ export default {
       return addCorsHeaders(request, mcpResponse);
     }
 
+    // MCP metadata endpoint (must be before general /.well-known/* handler)
+    if (url.pathname === "/.well-known/mcp.json") {
+      return Response.json({
+        name: "learn-mcp-step-04",
+        version: "1.0.0",
+        authorization_server: `${baseUrl}/.well-known/oauth-authorization-server`,
+        capabilities: {
+          tools: true,
+          resources: true,
+          prompts: true,
+        },
+      });
+    }
+
     // Alias root authorization-server metadata to Better Auth's issuer path
     if (url.pathname === "/.well-known/oauth-authorization-server") {
       const aliasedUrl = new URL(request.url);
