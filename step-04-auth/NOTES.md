@@ -1,5 +1,5 @@
 Live server URL: https://learn-mcp-step-04.munzaashrafmalik.workers.dev/mcp
-Project Defence Video: [ADD_YOUR_VIDEO_LINK_HERE]
+Project Defence Video: [YOUR_VIDEO_LINK_PASTE_HERE]
 
 # Step 04: Better Auth + D1 + Multi-Tenancy - Notes
 
@@ -75,6 +75,56 @@ BETTER_AUTH_URL=https://learn-mcp-step-04.munzaashrafmalik.workers.dev
    - Better Auth's organization plugin requires every user to belong to at least one org
    - Personal orgs let individuals use the server immediately
    - Later, admins can invite them to company orgs
+
+## CIMD Redirect Fix (Critical Bugfix)
+
+### Problem
+Initial deployment worked in **MCP Inspector** (which uses Dynamic Client Registration) but **failed in claude.ai** with error:
+```json
+{"error":"invalid_client","error_description":"Failed to fetch metadata document (network error or redirect blocked)"}
+```
+
+**Root cause:** The `fetchClientMetadataResource` function in `src/auth.ts` was blocking ALL HTTP redirects with `redirect: "error"`. When claude.ai tried to fetch the Client ID Metadata Document (CIMD), any HTTPS redirect was rejected.
+
+### Fix Applied
+Changed CIMD fetcher to **follow HTTPS redirects safely**:
+```typescript
+// Before: redirect: "error" (blocked all redirects)
+// After: redirect: "follow" with final URL validation
+const response = await fetch(req, { redirect: "follow" });
+const finalUrl = new URL(response.url);
+if (finalUrl.protocol !== "https:") {
+  throw new TypeError(`CIMD redirect to non-HTTPS URL rejected`);
+}
+```
+
+**Why safe:**
+- Initial URL must be HTTPS (validated before fetch)
+- Final URL after redirects must also be HTTPS (validated after fetch)
+- Cloudflare Workers' edge fetch enforces public-routable DNS (SSRF protection built-in)
+- Only GET/HEAD methods allowed
+
+### Testing Results
+
+**MCP Inspector** (https://inspector.anthropic.com):
+- ✅ Connection: Streamable HTTP, MCP version 2025-11-25
+- ✅ Tools list: 5 tools (create_note, delete_note, get_note, list_company_members, list_notes)
+- ✅ OAuth flow: Sign-in → Select org → Consent → Token issued
+- ✅ list_notes (empty): count 0 for new account
+- ✅ create_note: note created with id, title, content
+- ✅ list_notes (after create): count 1, note visible
+- ✅ list_company_members: 1 member with role "admin"
+- ✅ get_note: Retrieved by ID successfully
+- ✅ delete_note: Selective deletion works
+
+**Claude.ai** (custom connector):
+- ✅ No more "invalid_client" error
+- ✅ OAuth authorization flow completes
+- ✅ Redirects to login page smoothly
+- ✅ After consent, returns to claude.ai with connection established
+- ✅ All 5 tools available in conversation
+
+**ChatGPT:** (Pending test)
 
 ## Testing
 
