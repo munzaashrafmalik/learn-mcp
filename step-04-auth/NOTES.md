@@ -99,14 +99,13 @@ if (finalUrl.protocol !== "https:") {
 ```
 
 **Why safe:**
-- Initial URL must be HTTPS (validated before fetch)
-- Final URL after redirects must also be HTTPS (validated after fetch)
-- Cloudflare Workers' edge fetch enforces public-routable DNS (SSRF protection built-in)
+- HTTPS-only: initial URL and final URL after redirects are both validated
+- Cloudflare Workers' edge fetch enforces public-routable DNS
 - Only GET/HEAD methods allowed
 
 ### Testing Results
 
-**MCP Inspector** (https://inspector.anthropic.com):
+**MCP Inspector** (local, run via npx on 127.0.0.1:6274):
 - ✅ Connection: Streamable HTTP, MCP version 2025-11-25
 - ✅ Tools list: 5 tools (create_note, delete_note, get_note, list_company_members, list_notes)
 - ✅ OAuth flow: Sign-in → Select org → Consent → Token issued
