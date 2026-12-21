@@ -100,8 +100,8 @@ if (finalUrl.protocol !== "https:") {
 
 **Why safe:**
 - HTTPS-only: initial URL and final URL after redirects are both validated
-- Cloudflare Workers' edge fetch enforces public-routable DNS
 - Only GET/HEAD methods allowed
+- Cloudflare Workers fetch runs from the edge, not from a private network
 
 ### Testing Results
 
