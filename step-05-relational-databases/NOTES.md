@@ -113,6 +113,10 @@ NEON_DATABASE_URL=postgresql://[user]:[password]@[host]/[database]?sslmode=requi
 - Take screenshots showing schema exploration and business questions
 - Compare flat vs. normalized results to see anomalies
 
-## Reflection (What I Learned)
+## Reflection
 
-[ADD_YOUR_REFLECTION_HERE: What did you learn about normal forms? What was hard? How did you debug schema issues?]
+**What I learned:** I learned how to design a proper relational database using normal forms—1NF (no repeating groups), 2NF (whole key dependency), and 3NF (no transitive dependencies). The most important lesson was understanding when to deliberately break 3NF: storing `unit_price` in `order_items` is intentional denormalization because the price at the time of sale must never change when the catalog price changes later. I also learned how to separate concerns: D1 for auth (small, fast, edge-distributed) and Neon for business data (large, durable, relational).
+
+**What was hard and how I got past it:** Understanding the difference between 2NF and 3NF was confusing at first. I got past it by working through the sales example: in 2NF, I realized that in a composite key table like `order_items`, every column must depend on the FULL key (order_id AND product_id), not just part of it. For 3NF, the "customer city" example clicked—city depends on customer, not on order, so it belongs in the `customers` table, not `orders`. I also struggled with connecting Neon from Workers until I found that `@neondatabase/serverless` is the right driver (not `pg`).
+
+**What I will learn next on my own:** I want to explore Neon's branching feature for testing schema changes safely before applying them to production. I'll also read more about query optimization—indexes, EXPLAIN plans, and when denormalization makes sense for performance. The book mentioned Hyperdrive (Cloudflare's connection pooler) in later steps, so I'll study how that fits with Neon for production workloads.
