@@ -152,3 +152,13 @@ For the 5-minute defence video:
 2. **One tool end-to-end:** Explain `create_note` - from token validation → identity extraction → org-scoped KV key → response
 3. **Tenant isolation decision:** Why every KV key starts with `org:<orgId>:user:<userId>:` and why we re-check membership from D1 on every request
 4. **One change I made:** (Add any customization or decision you made during the build)
+
+---
+
+## Reflection
+
+**What I learned:** I learned how OAuth 2.1 works in practice for MCP servers—from the 401 response that starts the flow, to Client ID Metadata Documents (CIMD) for client registration, to validating bearer tokens on every request. I also learned how multi-tenancy is built from day one: every user belongs to a company (organization), and every piece of data is scoped by `org:<orgId>:user:<userId>:` so companies' data never mixes. The organization plugin in Better Auth made this possible without building a custom user/company system.
+
+**What was hard and how I got past it:** The CIMD redirect bug was the hardest part. Claude.ai kept failing with "invalid_client" while the MCP Inspector worked fine. I discovered that blocking all HTTP redirects with `redirect: "error"` broke CIMD fetching. The fix was to follow HTTPS redirects safely (validate the final URL is still HTTPS) instead of blocking them. I got past it by reading the error carefully, checking the CIMD spec, and testing both the Inspector and claude.ai after each change.
+
+**What I will learn next on my own:** I want to explore Better Auth's SSO plugin (the `@better-auth/sso` package) to see how a company can sign in with their own identity provider like Okta or Microsoft Entra ID. I'll also read more about Enterprise-Managed Authorization (the ID-JAG flow) to understand how that differs from SSO, since the book mentioned it's coming for agents that run without a person clicking consent.

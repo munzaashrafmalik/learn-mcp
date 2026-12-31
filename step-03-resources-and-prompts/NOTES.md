@@ -45,3 +45,13 @@ When `create_note` or `delete_note` calls `handler.notify.resourcesChanged()`, t
 - Typecheck: `npm run typecheck`
 - Tests: `npm test`
 - Deploy: `npm run deploy`
+
+---
+
+## Reflection
+
+**What I learned:** I learned the difference between the three MCP primitives—tools (model picks), resources (user/app picks), and prompts (user picks explicitly)—and when each one is the right choice. Resources like `note://{id}` give users control over what context to attach, while tools let the model fetch data autonomously. I also learned that prompts are rarely used now because skills (step 10) do the same job better.
+
+**What was hard and how I got past it:** Understanding when something should be a resource versus a tool was confusing at first. I got past it by asking: "Who should decide when this is used?" If the answer is "the model," it's a tool. If it's "the user wants to attach this explicitly," it's a resource. The book's explanation of control (lesson 17.1) made it click.
+
+**What I will learn next on my own:** I want to explore how Skills over MCP work in real servers, because the step says they've mostly replaced prompts. I'll also read more about list-changed notifications and when they're needed beyond this simple notes example.
