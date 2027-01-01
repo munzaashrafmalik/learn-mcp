@@ -1,0 +1,3 @@
+BETTER_AUTH_SECRET=your-32-byte-secret-here
+BETTER_AUTH_URL=http://localhost:8787
+NEON_DATABASE_URL=postgresql://user:password@host/database?sslmode=require
